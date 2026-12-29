@@ -1,234 +1,229 @@
 import { useMemo } from 'react';
-import { 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
+import { format, subDays } from 'date-fns';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   PieChart,
   Pie,
   Cell,
-  LineChart,
-  Line
 } from 'recharts';
-import { 
-  TrendingUp, 
-  Calendar, 
-  CheckCircle2, 
-  Clock, 
-  Target,
-  Award,
-  Zap
-} from 'lucide-react';
+import { Clock, Target, CheckCircle2, FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
-
-const subjectData = [
-  { name: 'CS 101', value: 45, color: 'hsl(var(--primary))' },
-  { name: 'Math', value: 25, color: '#a855f7' },
-  { name: 'Physics', value: 20, color: '#10b981' },
-  { name: 'History', value: 10, color: '#f59e0b' },
-];
-
-const weeklyData = [
-  { day: 'Mon', h: 4.2 },
-  { day: 'Tue', h: 3.8 },
-  { day: 'Wed', h: 6.5 },
-  { day: 'Thu', h: 5.0 },
-  { day: 'Fri', h: 4.5 },
-  { day: 'Sat', h: 8.2 },
-  { day: 'Sun', h: 2.1 },
-];
+import { useStore } from '@/store/useStore';
 
 export default function Analytics() {
+  const { subjects, sessions, tasks, quizAttempts, notes } = useStore();
+
+  const totalHours = useMemo(
+    () =>
+      (
+        sessions.filter((s) => s.type === 'work').reduce((acc, s) => acc + s.duration, 0) / 60
+      ).toFixed(1),
+    [sessions]
+  );
+
+  const avgQuiz = useMemo(() => {
+    if (quizAttempts.length === 0) return 0;
+    return Math.round(quizAttempts.reduce((acc, a) => acc + a.percentage, 0) / quizAttempts.length);
+  }, [quizAttempts]);
+
+  const weeklyData = useMemo(() => {
+    return Array.from({ length: 7 }).map((_, i) => {
+      const d = subDays(new Date(), 6 - i);
+      const iso = d.toISOString().split('T')[0];
+      const mins = sessions
+        .filter((s) => s.startTime.startsWith(iso) && s.type === 'work')
+        .reduce((a, s) => a + s.duration, 0);
+      return { day: format(d, 'EEE'), hours: Number((mins / 60).toFixed(1)) };
+    });
+  }, [sessions]);
+
+  const distribution = useMemo(() => {
+    return subjects
+      .map((s) => ({
+        name: s.code,
+        fullName: s.name,
+        hours: s.totalHours,
+        color: s.color,
+      }))
+      .filter((d) => d.hours > 0);
+  }, [subjects]);
+
+  const heatmapDays = useMemo(() => {
+    return Array.from({ length: 84 }).map((_, i) => {
+      const d = subDays(new Date(), 83 - i);
+      const iso = d.toISOString().split('T')[0];
+      const mins = sessions
+        .filter((s) => s.startTime.startsWith(iso) && s.type === 'work')
+        .reduce((a, s) => a + s.duration, 0);
+      return { iso, mins };
+    });
+  }, [sessions]);
+
+  const completedTasks = tasks.filter((t) => t.status === 'done').length;
+
   return (
-    <div className="space-y-8 pb-12">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">Learning Analytics</h1>
-        <p className="text-muted-foreground mt-1">Detailed insights into your study habits and progress.</p>
+    <div className="space-y-8 pb-10">
+      <header className="border-b border-border pb-6">
+        <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+          10 / Insights
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight mt-1">
+          Learning Analytics
+        </h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          Live metrics computed from your logged study blocks, task board, and quiz attempts.
+        </p>
       </header>
 
-      {/* Overview Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <AnalyticsStatCard 
-          icon={Clock} 
-          label="Total Study Time" 
-          value="156.4h" 
-          change="+12.5h this month"
-          color="indigo"
-        />
-        <AnalyticsStatCard 
-          icon={Target} 
-          label="Topic Accuracy" 
-          value="84%" 
-          change="+3% from last quiz"
-          color="emerald"
-        />
-        <AnalyticsStatCard 
-          icon={Award} 
-          label="Achievement Points" 
-          value="1,250" 
-          change="Top 5% of students"
-          color="amber"
-        />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {[
+          { icon: Clock, label: 'Session Hours', value: `${totalHours}h`, sub: `${sessions.length} blocks logged` },
+          { icon: Target, label: 'Avg Quiz Score', value: `${avgQuiz}%`, sub: `${quizAttempts.length} quizzes taken` },
+          { icon: CheckCircle2, label: 'Tasks Closed', value: `${completedTasks}/${tasks.length}`, sub: 'From task board' },
+          { icon: FileText, label: 'Knowledge Base', value: `${notes.length}`, sub: `${notes.reduce((a, n) => a + n.chunkCount, 0)} RAG chunks` },
+        ].map((stat) => (
+          <Card key={stat.label}>
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-3">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {stat.label}
+                </span>
+                <stat.icon className="w-4 h-4 text-primary" />
+              </div>
+              <p className="font-serif text-3xl font-semibold tabular-nums">{stat.value}</p>
+              <p className="font-mono text-[10px] text-muted-foreground mt-1">{stat.sub}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Weekly Trend */}
-        <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-lg flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              Focus Trend
-            </CardTitle>
-            <CardDescription>Daily study hours over the last 7 days</CardDescription>
+            <CardTitle>Daily Focus Hours</CardTitle>
+            <CardDescription>Past 7 days of completed study blocks</CardDescription>
           </CardHeader>
-          <CardContent className="h-[300px]">
+          <CardContent className="h-[280px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeklyData}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis 
-                  dataKey="day" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                 />
-                <YAxis 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  unit="h"
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11, fontFamily: 'JetBrains Mono' }}
                 />
-                <Tooltip 
-                  cursor={{ fill: 'hsl(var(--primary)/0.05)', radius: 8 }}
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    borderRadius: '12px',
-                    borderColor: 'hsl(var(--border))'
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    borderColor: 'hsl(var(--border))',
+                    borderRadius: '6px',
                   }}
                 />
-                <Bar 
-                  dataKey="h" 
-                  fill="hsl(var(--primary))" 
-                  radius={[6, 6, 0, 0]} 
-                  barSize={32}
-                />
+                <Bar dataKey="hours" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} maxBarSize={36} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        {/* Subject Distribution */}
-        <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+        <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Study Distribution</CardTitle>
-            <CardDescription>Time spent per subject this week</CardDescription>
+            <CardTitle>Course Allocation</CardTitle>
+            <CardDescription>Cumulative hours logged per subject</CardDescription>
           </CardHeader>
-          <CardContent className="h-[300px] flex items-center flex-col sm:flex-row">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={subjectData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={8}
-                  dataKey="value"
-                >
-                  {subjectData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+          <CardContent className="h-[280px] flex flex-col sm:flex-row items-center gap-4">
+            {distribution.length === 0 ? (
+              <p className="text-sm text-muted-foreground mx-auto">Log study hours to visualize allocation.</p>
+            ) : (
+              <>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={distribution}
+                      dataKey="hours"
+                      nameKey="fullName"
+                      innerRadius={56}
+                      outerRadius={92}
+                      paddingAngle={4}
+                    >
+                      {distribution.map((entry) => (
+                        <Cell key={entry.name} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        borderColor: 'hsl(var(--border))',
+                        borderRadius: '6px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+                <div className="w-full sm:w-44 space-y-2.5">
+                  {distribution.map((d) => (
+                    <div key={d.name} className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-2">
+                        <span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: d.color }} />
+                        <span className="font-mono font-medium">{d.name}</span>
+                      </span>
+                      <span className="font-mono tabular-nums text-muted-foreground">{d.hours}h</span>
+                    </div>
                   ))}
-                </Pie>
-                <Tooltip 
-                   contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    borderRadius: '12px',
-                    borderColor: 'hsl(var(--border))'
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="w-full sm:w-48 space-y-3 mt-4 sm:mt-0">
-              {subjectData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between text-sm">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
-                    <span className="font-medium">{item.name}</span>
-                  </div>
-                  <span className="text-muted-foreground">{item.value}%</span>
                 </div>
-              ))}
-            </div>
+              </>
+            )}
           </CardContent>
         </Card>
       </div>
 
-      {/* Heatmap Placeholder */}
-      <Card className="border-border/40 bg-card/50 backdrop-blur-sm">
+      {/* Consistency grid (real session data over last 12 weeks) */}
+      <Card>
         <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
-            <Zap className="w-5 h-5 text-amber-500" />
-             Consistency Graph
-          </CardTitle>
-          <CardDescription>Visual map of your daily study activity</CardDescription>
+          <CardTitle>12-Week Study Consistency</CardTitle>
+          <CardDescription>Each square reflects minutes logged on that calendar day.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-1.5 justify-center">
-            {Array.from({ length: 52 }).map((_, i) => (
-              <div key={i} className="flex flex-col gap-1.5">
-                {Array.from({ length: 7 }).map((_, j) => {
-                  const intensity = Math.random();
-                  return (
-                    <div 
-                      key={j} 
-                      className={cn(
-                        "w-3 h-3 rounded-sm transition-colors",
-                        intensity > 0.8 ? "bg-primary" : 
-                        intensity > 0.5 ? "bg-primary/60" : 
-                        intensity > 0.2 ? "bg-primary/20" : "bg-accent"
-                      )} 
-                    />
-                  );
-                })}
-              </div>
+          <div className="grid grid-cols-12 sm:grid-cols-21 gap-1.5" style={{ gridTemplateColumns: 'repeat(14, minmax(0, 1fr))' }}>
+            {heatmapDays.map((d) => (
+              <div
+                key={d.iso}
+                title={`${d.iso}: ${d.mins} min`}
+                className="aspect-square rounded-sm border border-border/50"
+                style={{
+                  backgroundColor:
+                    d.mins >= 90
+                      ? 'hsl(var(--primary))'
+                      : d.mins >= 45
+                        ? 'hsl(var(--primary) / 0.55)'
+                        : d.mins > 0
+                          ? 'hsl(var(--primary) / 0.25)'
+                          : 'hsl(var(--muted))',
+                }}
+              />
             ))}
           </div>
-          <div className="mt-6 flex items-center justify-end gap-2 text-[10px] text-muted-foreground font-bold uppercase tracking-widest">
-            <span>Less</span>
-            <div className="w-3 h-3 rounded-sm bg-accent" />
-            <div className="w-3 h-3 rounded-sm bg-primary/20" />
-            <div className="w-3 h-3 rounded-sm bg-primary/60" />
-            <div className="w-3 h-3 rounded-sm bg-primary" />
-            <span>More</span>
+          <div className="mt-4 flex items-center justify-end gap-2 font-mono text-[10px] text-muted-foreground">
+            <span>0m</span>
+            <span className="w-3 h-3 rounded-sm bg-muted border border-border" />
+            <span className="w-3 h-3 rounded-sm bg-primary/25" />
+            <span className="w-3 h-3 rounded-sm bg-primary/55" />
+            <span className="w-3 h-3 rounded-sm bg-primary" />
+            <span>90m+</span>
           </div>
         </CardContent>
       </Card>
     </div>
-  );
-}
-
-function AnalyticsStatCard({ icon: Icon, label, value, change, color }: any) {
-  const colors: any = {
-    indigo: "text-indigo-500 bg-indigo-50 dark:bg-indigo-500/10",
-    emerald: "text-emerald-500 bg-emerald-50 dark:bg-emerald-500/10",
-    amber: "text-amber-500 bg-amber-50 dark:bg-amber-500/10",
-  };
-
-  return (
-    <Card className="border-border/40 bg-card/40 backdrop-blur-sm">
-      <CardContent className="p-6 flex items-center gap-4">
-        <div className={cn("p-3 rounded-2xl", colors[color])}>
-          <Icon className="w-6 h-6" />
-        </div>
-        <div>
-          <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">{label}</p>
-          <h3 className="text-2xl font-bold">{value}</h3>
-          <p className="text-[10px] font-medium text-emerald-500 mt-0.5">{change}</p>
-        </div>
-      </CardContent>
-    </Card>
   );
 }

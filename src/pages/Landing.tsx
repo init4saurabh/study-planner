@@ -1,117 +1,203 @@
-import { motion } from 'framer-motion';
-import { GraduationCap, ArrowRight, CheckCircle, Shield, Zap, Star, Clock, BarChart3, Brain } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/utils';
+import {
+  ArrowRight,
+  BookOpen,
+  CalendarRange,
+  ClipboardCheck,
+  FileSearch,
+  GitBranch,
+  Database,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 export default function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Decorative gradients */}
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] -z-10 animate-pulse" />
-      <div className="absolute bottom-0 right-1/4 w-[600px] h-[600px] bg-violet-500/10 rounded-full blur-[120px] -z-10" />
-
-      {/* Nav */}
-      <nav className="container mx-auto px-6 py-8 flex items-center justify-between relative z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-            <GraduationCap className="text-primary-foreground w-6 h-6" />
+    <div className="min-h-screen bg-background text-foreground dot-grid-bg">
+      {/* Top editorial bar */}
+      <header className="border-b border-border bg-card/85 backdrop-blur-sm sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+          <div className="flex items-baseline gap-1.5">
+            <span className="font-serif text-2xl font-bold tracking-tight">
+              StudyMate<span className="text-primary">.</span>
+            </span>
+            <span className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
+              Edition 02
+            </span>
           </div>
-          <span className="font-extrabold text-2xl tracking-tighter">StudyFlow</span>
+
+          <nav className="flex items-center gap-6 text-sm">
+            <a href="#capabilities" className="hidden sm:inline text-muted-foreground hover:text-foreground transition-colors">
+              Capabilities
+            </a>
+            <a href="#architecture" className="hidden sm:inline text-muted-foreground hover:text-foreground transition-colors">
+              Architecture
+            </a>
+            <Button variant="ghost" size="sm" onClick={() => navigate('/auth', { state: { mode: 'login' } })}>
+              Sign In
+            </Button>
+            <Button variant="primary" size="sm" onClick={() => navigate('/auth', { state: { mode: 'register' } })}>
+              Create Account <ArrowRight className="w-3.5 h-3.5" />
+            </Button>
+          </nav>
         </div>
-        <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-muted-foreground">
-          <a href="#" className="hover:text-primary transition-colors">Features</a>
-          <a href="#" className="hover:text-primary transition-colors">Testimonials</a>
-          <a href="#" className="hover:text-primary transition-colors">Pricing</a>
-          <Button variant="outline" className="rounded-full px-6" onClick={() => navigate('/dashboard')}>
-            Sign In
-          </Button>
-          <Button variant="premium" className="rounded-full px-6" onClick={() => navigate('/dashboard')}>
-            Get Started
-          </Button>
+      </header>
+
+      {/* Hero: Asymmetric editorial spread */}
+      <section className="max-w-6xl mx-auto px-6 pt-16 pb-20 lg:pt-24 lg:pb-28">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-7 space-y-6">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary flex items-center gap-2">
+              <span className="w-6 h-px bg-primary" />
+              Personal Academic Workspace
+            </p>
+            <h1 className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] tracking-tight">
+              Study from your <em className="font-normal italic text-primary">own notes</em>, not generic noise.
+            </h1>
+            <p className="text-base sm:text-lg text-muted-foreground max-w-xl leading-relaxed">
+              StudyMate pairs a quiet, paper-inspired study planner with a cited RAG notes engine,
+              adaptive timetable builder, interactive quizzes, and a FastAPI + LangGraph backend.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Button variant="primary" size="lg" onClick={() => navigate('/auth', { state: { mode: 'register' } })}>
+                Create Free Account <ArrowRight className="w-4 h-4" />
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => navigate('/auth', { state: { mode: 'login' } })}>
+                Sign In
+              </Button>
+            </div>
+            <div className="pt-6 border-t border-border/80 flex flex-wrap gap-x-8 gap-y-2 font-mono text-xs text-muted-foreground">
+              <span>01 / RAG Cited Notes</span>
+              <span>02 / Adaptive Timetables</span>
+              <span>03 / Quiz Generation</span>
+            </div>
+          </div>
+
+          {/* Right side: Tactile mock index card preview */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-paper-lg">
+              <div className="flex items-center justify-between pb-3 mb-4 border-b border-border font-mono text-[11px] text-muted-foreground">
+                <span>INDEX CARD · CS-302</span>
+                <span className="text-sage">● 2 SOURCES MATCHED</span>
+              </div>
+              <p className="font-serif text-lg font-medium mb-3">
+                “When does BCNF differ from 3NF?”
+              </p>
+              <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+                In <span className="highlighter-mark text-foreground font-medium">Boyce-Codd Normal Form</span>,
+                every non-trivial functional dependency X → Y requires X to be a superkey — stricter than
+                3NF, which allows a prime attribute on the right-hand side.
+              </p>
+              <div className="bg-background border border-border rounded-md p-3 font-mono text-[11px] space-y-1">
+                <div className="text-sage font-semibold">↳ DBMS Normalization &amp; ACID · §4</div>
+                <div className="text-muted-foreground">Relevance score: 0.94 · Hybrid BM25 + Cosine</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-card border border-border rounded-md p-4 shadow-paper">
+                <p className="font-mono text-[10px] uppercase text-muted-foreground">Daily Schedule</p>
+                <p className="font-serif text-xl font-semibold mt-1">07:00 – 09:00</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Deep Work · OS Deadlocks</p>
+              </div>
+              <div className="bg-card border border-border rounded-md p-4 shadow-paper">
+                <p className="font-mono text-[10px] uppercase text-muted-foreground">Recall Check</p>
+                <p className="font-serif text-xl font-semibold mt-1 text-sage">4 / 5 Correct</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Generated from notes</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </nav>
-
-      {/* Hero */}
-      <section className="container mx-auto px-6 pt-20 pb-32 relative z-10 text-center">
-        <motion.div
-           initial={{ opacity: 0, y: 30 }}
-           animate={{ opacity: 1, y: 0 }}
-           transition={{ duration: 0.6 }}
-           className="max-w-4xl mx-auto space-y-8"
-        >
-          <Badge className="bg-primary/10 text-primary border-primary/20 py-2 px-6 rounded-full text-xs font-bold uppercase tracking-widest">
-            The Future of Student Productivity
-          </Badge>
-          
-          <h1 className="text-6xl md:text-8xl font-black tracking-tighter leading-[0.95]">
-            Master Your <span className="bg-gradient-to-r from-primary to-violet-600 bg-clip-text text-transparent">Study Routine</span> Like Never Before.
-          </h1>
-          
-          <p className="text-xl text-muted-foreground font-medium max-w-2xl mx-auto leading-relaxed">
-            Beautifully designed, thoughtfully crafted. The all-in-one workspace for students who demand more from their tools.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-             <Button size="lg" className="h-16 px-10 rounded-2xl text-lg font-bold w-full sm:w-auto shadow-2xl shadow-primary/30" variant="premium" onClick={() => navigate('/dashboard')}>
-                Get Started for Free
-                <ArrowRight className="ml-2 w-5 h-5" />
-             </Button>
-             <Button size="lg" variant="outline" className="h-16 px-10 rounded-2xl text-lg font-bold w-full sm:w-auto">
-                Watch Demo
-             </Button>
-          </div>
-
-          <div className="pt-12 flex flex-wrap justify-center gap-8 items-center opacity-60">
-             <div className="flex items-center gap-2"><Star className="w-4 h-4 fill-amber-500 text-amber-500" /> Rated 4.9/5 by 10k+ Students</div>
-             <div className="flex items-center gap-2"><Shield className="w-4 h-4 text-emerald-500" /> End-to-end Encrypted</div>
-             <div className="flex items-center gap-2"><Zap className="w-4 h-4 text-amber-500" /> Powered by Focus AI</div>
-          </div>
-        </motion.div>
       </section>
 
-      {/* Feature Grid */}
-      <section className="container mx-auto px-6 py-24 border-t border-border/40">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-           <FeatureCard 
-              icon={Brain} 
-              title="Intelligent Planning" 
-              desc="Our algorithm helps you space out your study sessions for maximum retention."
-           />
-           <FeatureCard 
-              icon={Clock} 
-              title="Focus Architecture" 
-              desc="Integrated Pomodoro timers and focus modes designed to eliminate distractions."
-           />
-           <FeatureCard 
-              icon={BarChart3} 
-              title="Deep Analytics" 
-              desc="Understand your performance with beautiful, data-rich visualization of your progress."
-           />
+      {/* Capabilities */}
+      <section id="capabilities" className="border-t border-border bg-card/50">
+        <div className="max-w-6xl mx-auto px-6 py-20">
+          <div className="mb-12 max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground mb-2">
+              Inside the Workspace
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold">
+              Built like a sharp study companion, not a flashy gimmick.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[
+              {
+                num: '01',
+                icon: FileSearch,
+                title: 'RAG Over Student Notes',
+                desc: 'Upload or paste lecture notes. Hybrid BM25 + vector cosine retrieval surfaces exact passages with relevance scores.',
+              },
+              {
+                num: '02',
+                icon: CalendarRange,
+                title: 'AI Timetable Workflows',
+                desc: 'Weights weak topics, exam proximity, and open deadlines to build interleaved study blocks you can push to your calendar.',
+              },
+              {
+                num: '03',
+                icon: ClipboardCheck,
+                title: 'Interactive Quiz Studio',
+                desc: 'Generates MCQs directly from your indexed notes, grades instantly, explains each answer, and tracks mastery over time.',
+              },
+              {
+                num: '04',
+                icon: GitBranch,
+                title: 'LangGraph Agent Pipeline',
+                desc: 'Stateful multi-node graph routes every query across intent detection, RAG retrieval, scheduling, and synthesis.',
+              },
+              {
+                num: '05',
+                icon: BookOpen,
+                title: 'Task Board & Focus Clock',
+                desc: 'Drag-and-drop Kanban planner, course progress shelves, Pomodoro sessions, and automatic streak logging.',
+              },
+              {
+                num: '06',
+                icon: Database,
+                title: 'FastAPI & PostgreSQL Ready',
+                desc: 'Includes a modular FastAPI REST API, SQLAlchemy 2.0 ORM, PostgreSQL DDL with pgvector readiness, and offline browser fallback.',
+              },
+            ].map((item) => (
+              <div
+                key={item.num}
+                className="bg-card border border-border rounded-lg p-6 shadow-paper flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-9 h-9 rounded-md bg-background border border-border flex items-center justify-center">
+                      <item.icon className="w-4 h-4 text-primary" />
+                    </div>
+                    <span className="font-mono text-xs text-muted-foreground">{item.num}</span>
+                  </div>
+                  <h3 className="font-serif text-xl font-semibold mb-2">{item.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Architecture Strip */}
+      <section id="architecture" className="border-t border-border">
+        <div className="max-w-6xl mx-auto px-6 py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1">
+              System Architecture
+            </p>
+            <h3 className="font-serif text-2xl font-semibold">
+              React + TypeScript → FastAPI → LangGraph → RAG → PostgreSQL
+            </h3>
+          </div>
+          <Button variant="default" size="lg" onClick={() => navigate('/auth', { state: { mode: 'register' } })}>
+            Get Started <ArrowRight className="w-4 h-4" />
+          </Button>
         </div>
       </section>
     </div>
   );
-}
-
-function FeatureCard({ icon: Icon, title, desc }: any) {
-  return (
-    <div className="p-8 rounded-3xl bg-accent/20 border border-border/40 group hover:border-primary/40 transition-all">
-       <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-primary transition-colors">
-          <Icon className="w-7 h-7 text-primary group-hover:text-primary-foreground transition-colors" />
-       </div>
-       <h3 className="text-xl font-bold mb-3">{title}</h3>
-       <p className="text-muted-foreground font-medium leading-relaxed">{desc}</p>
-    </div>
-  );
-}
-
-function Badge({ className, children }: any) {
-  return (
-    <div className={cn("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2", className)}>
-      {children}
-    </div>
-  )
 }
